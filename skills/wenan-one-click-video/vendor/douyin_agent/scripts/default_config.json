@@ -1,0 +1,65 @@
+{
+  "publish_mode": "fire_and_forget",
+  "data_format": "text_table",
+  "default_account": "default",
+  "platforms": {
+    "douyin": {
+      "enabled": true,
+      "name": "Douyin",
+      "title_max_chars": 55,
+      "tags_max": 5
+    },
+    "kuaishou": {
+      "enabled": true,
+      "name": "Kuaishou",
+      "title_max_chars": 50,
+      "tags_max": 10
+    },
+    "channels": {
+      "enabled": true,
+      "name": "WeChat Channels",
+      "title_max_chars": 1000,
+      "tags_max": 5
+    }
+  },
+  "multi_publish": {
+    "parallel": false,
+    "stop_on_first_failure": false,
+    "inter_platform_delay_seconds": 3
+  },
+  "rate_limit": {
+    "max_daily_publishes": 10,
+    "min_interval_seconds": 30,
+    "max_interval_seconds": 120,
+    "behavior_delay_range_ms": [
+      1000,
+      3000
+    ]
+  },
+  "error_handling": {
+    "auto_retry": true,
+    "retry_count": 2,
+    "retry_timeout_seconds": 30
+  },
+  "upload": {
+    "video_max_size_mb": 500,
+    "supported_formats": [
+      "mp4",
+      "mov",
+      "webm"
+    ],
+    "min_resolution": [
+      720,
+      576
+    ],
+    "auto_generate_cover": true
+  },
+  "timeouts": {
+    "page_load": 60,
+    "navigation": 60,
+    "element_wait": 30,
+    "upload_poll_max": 300,
+    "publish_completion": 30,
+    "login_qr_refresh": 45
+  }
+}

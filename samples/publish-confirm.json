@@ -1,0 +1,7 @@
+{
+  "publish_job_id": "prepare_publish 返回的 publish_job_id",
+  "confirmation_token": "prepare_publish 返回的 confirmation_token",
+  "confirm_phrase": "prepare_publish 返回的 confirm_phrase",
+  "execute": false,
+  "timeout_seconds": 3600
+}

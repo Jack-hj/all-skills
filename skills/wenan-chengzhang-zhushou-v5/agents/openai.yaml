@@ -1,0 +1,5 @@
+interface:
+  display_name: "Copywriting Growth Assistant"
+  short_description: "Clarify creator positioning, draft short-video scripts, and produce titles, tags, and platform captions."
+  default_prompt: "Use the copywriting growth assistant to clarify my topic, confirm the core idea, draft a short-video script, and prepare title/tag/caption assets."
+

@@ -1,0 +1,13 @@
+{
+  "platforms": [
+    "weibo",
+    "zhihu",
+    "baidu",
+    "36kr",
+    "douyin",
+    "bilibili"
+  ],
+  "max_items": 20,
+  "top_n": 20,
+  "write_report": true
+}

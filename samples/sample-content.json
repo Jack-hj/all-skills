@@ -1,0 +1,14 @@
+{
+  "topic": "AI short video automation",
+  "cover_title": "Agent Video Workflow",
+  "video_title": "Build Short Videos with an AI Agent",
+  "keywords": [
+    "AI Agent",
+    "short video automation",
+    "voice synthesis",
+    "FFmpeg"
+  ],
+  "script": "This sample script demonstrates a short video production workflow. The agent prepares the narration, creates visual pages, generates or imports voice audio, aligns subtitles, and composes the final video with FFmpeg. Replace this text with your own content before creating a real video.",
+  "xiaohongshu_note": "A simple example note for testing publishing metadata. Replace this with the final platform-ready copy before publishing.",
+  "ppt_brief": "Create six 16:9 visual pages for a short video. Use a clean technology style, strong contrast, concise titles, and one core idea per page. The pages should work as foreground visuals inside a vertical short video."
+}

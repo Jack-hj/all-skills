@@ -1,0 +1,8 @@
+{
+  "platforms": [
+    "douyin",
+    "kuaishou",
+    "channels"
+  ],
+  "account_id": "default"
+}

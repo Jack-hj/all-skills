@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文案一键生成视频</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f8;
+      --panel: #fff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e0e8;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --warn: #b45309;
+      --bad: #b42318;
+      --good: #087443;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    main { max-width: 1180px; margin: auto; padding: 28px 24px 40px; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 28px; }
+    .sub, .hint { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr); gap: 16px; }
+    section, aside { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; color: #344054; }
+    textarea, input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
+    textarea { min-height: 330px; resize: vertical; line-height: 1.7; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .full { grid-column: 1 / -1; }
+    .actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+    button { border: 0; border-radius: 7px; padding: 11px 17px; color: #fff; background: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: var(--accent-dark); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .ghost { background: #e9eef3; color: var(--ink); }
+    .status { min-height: 150px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 Consolas, "Microsoft YaHei", sans-serif; }
+    .pill { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: #e9eef3; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .running { color: var(--warn); }
+    .completed { color: var(--good); }
+    .failed { color: var(--bad); }
+    .estimate { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) {
+      main { padding: 18px 14px 28px; }
+      header { display: block; }
+      .layout, .grid { grid-template-columns: 1fr; }
+      textarea { min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>文案一键生成视频</h1>
+        <div class="sub">本地画面、克隆声音、音频字幕对齐、FFmpeg 自动合成。</div>
+      </div>
+      <span class="pill" id="health">检查中</span>
+    </header>
+
+    <div class="layout">
+      <section>
+        <label for="script">口播文案</label>
+        <textarea id="script" placeholder="粘贴终稿。超过目标时长时，系统会保留关键观点并自动压缩。"></textarea>
+        <div class="estimate" id="estimate">默认目标 45 秒，建议约 180–230 个中文字。</div>
+
+        <div class="grid">
+          <div>
+            <label for="videoTitle">视频标题</label>
+            <input id="videoTitle" placeholder="例如：Fable 5真正可怕的不是跑分" />
+          </div>
+          <div>
+            <label for="coverTitle">封面标题</label>
+            <input id="coverTitle" placeholder="例如：Claude突然迈进下一阶段" />
+          </div>
+          <div>
+            <label for="duration">目标时长（秒）</label>
+            <input id="duration" type="number" min="30" max="600" step="5" value="45" />
+            <div class="hint">默认 45 秒；需要长视频可填写 90、120 等。</div>
+          </div>
+          <div>
+            <label for="voiceSpeed">语速</label>
+            <select id="voiceSpeed">
+              <option value="0.95">稍慢 0.95x</option>
+              <option value="1" selected>自然 1.0x</option>
+              <option value="1.05">稍快 1.05x</option>
+              <option value="1.1">较快 1.1x</option>
+            </select>
+          </div>
+          <div>
+            <label for="soundEffects">自定义音效</label>
+            <select id="soundEffects">
+              <option value="0" selected>关闭（默认无音效）</option>
+              <option value="1">开启（仅使用上传音效）</option>
+            </select>
+          </div>
+          <div>
+            <label for="soundEffectsVolume">音效音量</label>
+            <input id="soundEffectsVolume" type="number" min="0" max="100" step="5" value="45" />
+            <div class="hint">建议 35–60；上传音效过响时可调低。</div>
+          </div>
+          <div>
+            <label for="openingSfxFile">片头音效（可选）</label>
+            <input id="openingSfxFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus" />
+            <div class="hint">不上传则不添加片头音效，最长取前 3 秒。</div>
+          </div>
+          <div>
+            <label for="transitionSfxFile">转场音效（可选）</label>
+            <input id="transitionSfxFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus" />
+            <div class="hint">每次画面切换自动使用，最长取前 1.5 秒。</div>
+          </div>
+          <div>
+            <label for="keywords">关键词</label>
+            <input id="keywords" placeholder="ClaudeFable5 # AI智能体 # AI自动化" />
+          </div>
+          <div>
+            <label for="outputRoot">输出目录</label>
+            <input id="outputRoot" placeholder="留空使用程序默认 outputs 目录" />
+          </div>
+          <div class="full">
+            <label for="note">配套文案（可选）</label>
+            <textarea id="note" style="min-height:100px" placeholder="小红书笔记或其他配套内容"></textarea>
+          </div>
+          <div class="full">
+            <label for="coverImage">封面图路径（可选）</label>
+            <input id="coverImage" placeholder="本地图片完整路径" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="runBtn">生成视频</button>
+          <button class="ghost" id="clearBtn">清空</button>
+        </div>
+      </section>
+
+      <aside>
+        <label>任务状态</label>
+        <div class="status" id="status">等待输入。</div>
+        <div class="hint" style="margin-top:10px">
+          字幕优先使用 Whisper 对实际音频进行字词时间戳对齐。首次使用可能需要下载识别模型。
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let pollTimer = null;
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, options);
+      const text = await response.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; }
+      catch { data = { ok: false, error: text }; }
+      if (!response.ok || data.ok === false) throw new Error(data.error || `HTTP ${response.status}`);
+      return data;
+    }
+
+    function setStatus(text, cls = "") {
+      $("status").className = `status ${cls}`;
+      $("status").textContent = text;
+    }
+
+    function updateEstimate() {
+      const count = $("script").value.replace(/\s/g, "").length;
+      const duration = Number($("duration").value || 45);
+      const budget = Math.round(duration * 4.6 * Number($("voiceSpeed").value || 1));
+      const state = count > budget ? "将自动压缩" : "长度合适";
+      $("estimate").textContent = `当前约 ${count} 字；${duration} 秒建议不超过约 ${budget} 字，${state}。`;
+    }
+
+    function payload() {
+      return {
+        script: $("script").value.trim(),
+        video_title: $("videoTitle").value.trim(),
+        cover_title: $("coverTitle").value.trim(),
+        target_duration: Number($("duration").value || 45),
+        voice_speed: Number($("voiceSpeed").value || 1),
+        sound_effects_enabled: $("soundEffects").value === "1",
+        sound_effects_volume: Number($("soundEffectsVolume").value || 45),
+        keywords: $("keywords").value.trim(),
+        output_root: $("outputRoot").value.trim(),
+        xiaohongshu_note: $("note").value.trim(),
+        cover_image_path: $("coverImage").value.trim()
+      };
+    }
+
+    async function uploadSoundEffect(inputId, kind) {
+      const file = $(inputId).files[0];
+      if (!file) return "";
+      const form = new FormData();
+      form.append("file", file);
+      const data = await fetchJson(`/api/upload-sfx?kind=${encodeURIComponent(kind)}`, {
+        method: "POST",
+        body: form
+      });
+      return data.path;
+    }
+
+    async function poll(jobId) {
+      const data = await fetchJson(`/api/jobs/${jobId}`);
+      const job = data.job;
+      const lines = [
+        `任务：${job.id}`,
+        `状态：${job.status}`,
+        `标题：${job.video_title || ""}`,
+        `输出目录：${job.output_root || ""}`
+      ];
+      if (job.task_dir) lines.push(`任务目录：${job.task_dir}`);
+      if (job.output_video) lines.push(`成片：${job.output_video}`);
+      if (job.error) lines.push(`错误：${job.error}`);
+      if (job.stderr) lines.push(`日志：\n${job.stderr.slice(-1800)}`);
+      setStatus(lines.join("\n"), job.status);
+      if (["completed", "failed"].includes(job.status)) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        $("runBtn").disabled = false;
+      }
+    }
+
+    $("runBtn").onclick = async () => {
+      try {
+        const body = payload();
+        if (body.script.length < 20) throw new Error("请先输入至少 20 个字的口播文案。");
+        $("runBtn").disabled = true;
+        setStatus("正在准备任务并处理可选的自定义音效。", "running");
+        body.opening_sound_effect_path = await uploadSoundEffect("openingSfxFile", "opening");
+        body.transition_sound_effect_path = await uploadSoundEffect("transitionSfxFile", "transition");
+        setStatus("任务已提交，正在生成画面、语音和音效。", "running");
+        const data = await fetchJson("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        await poll(data.job_id);
+        pollTimer = setInterval(() => poll(data.job_id).catch((err) => setStatus(err.message, "failed")), 5000);
+      } catch (err) {
+        $("runBtn").disabled = false;
+        setStatus(err.message, "failed");
+      }
+    };
+
+    $("clearBtn").onclick = () => {
+      ["script", "videoTitle", "coverTitle", "keywords", "note", "coverImage", "openingSfxFile", "transitionSfxFile"].forEach((id) => $(id).value = "");
+      $("duration").value = "45";
+      $("voiceSpeed").value = "1";
+      $("soundEffects").value = "0";
+      $("soundEffectsVolume").value = "45";
+      updateEstimate();
+      setStatus("等待输入。");
+    };
+
+    ["script", "duration", "voiceSpeed"].forEach((id) => $(id).addEventListener("input", updateEstimate));
+    updateEstimate();
+
+    fetchJson("/api/health")
+      .then(() => { $("health").textContent = "服务在线"; $("health").classList.add("completed"); })
+      .catch(() => { $("health").textContent = "服务异常"; $("health").classList.add("failed"); });
+  </script>
+</body>
+</html>

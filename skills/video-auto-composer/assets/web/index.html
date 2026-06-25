@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Video Auto Composer</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --panel: rgba(255, 252, 246, 0.94);
+      --ink: #1f1d1a;
+      --muted: #625b50;
+      --accent: #1f6b5d;
+      --accent-2: #cc5f35;
+      --line: rgba(31, 29, 26, 0.12);
+      --shadow: 0 24px 80px rgba(76, 55, 29, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(204, 95, 53, 0.16), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(31, 107, 93, 0.14), transparent 28%),
+        linear-gradient(135deg, #f4ecdf 0%, #f7f4ee 48%, #ebe6dd 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 28px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 800px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    #fixed-groups {
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    #render-form {
+      grid-column: span 2;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow: none;
+      align-self: stretch;
+    }
+
+    #render-form .panel {
+      border-radius: 18px;
+      box-shadow: none;
+      padding: 14px;
+      background: rgba(255, 252, 246, 0.72);
+    }
+
+    #render-form textarea {
+      min-height: 150px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    label span {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    input[type="file"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.7);
+      font: inherit;
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .range-row output {
+      min-width: 56px;
+      text-align: right;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .path-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      background: linear-gradient(135deg, var(--accent), #2b8d7b);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 16px 30px rgba(31, 107, 93, 0.22);
+    }
+
+    .secondary-btn {
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #cc5f35, #a84417);
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status {
+      white-space: pre-wrap;
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 120px;
+      background: #201d18;
+      color: #f8f2e8;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(204, 95, 53, 0.12);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      #render-form {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <span class="tag">9:16 Video Workflow</span>
+      <h1>上传素材，一次性拼好整条口播视频</h1>
+      <p>页面会按口播音频总时长输出成片：背景视频全程铺底，开头和结尾视频固定放置，中间可用 PPT/PDF 页面，也可只用相关素材视频自动截取拼接。背景视频和背景音乐只需上传一次即可固定使用；封面图会自动作为开头 0.5 秒静帧；口播音量固定 150%、背景音乐固定 110%。</p>
+    </section>
+
+    <section class="panel" id="config-panel">
+      <h2 style="margin:0 0 12px;font-size:18px;">固定素材（保存后所有渲染默认使用）</h2>
+      <p class="note" style="margin:0 0 16px;">每种素材可保存多份，单选当前激活的那份；点"打开文件夹"会在系统资源管理器里打开对应目录，可手动放入或删除文件，再点"刷新"即可。</p>
+      <div id="fixed-groups" class="grid"></div>
+      <div class="actions" style="margin-top:14px;">
+        <button type="button" id="refresh-btn" style="background:linear-gradient(135deg,#5d6770,#3c4248);">刷新列表</button>
+      </div>
+    </section>
+
+    <template id="fixed-group-template">
+      <div class="fixed-group" style="border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(255,255,255,0.55);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <strong class="group-title" style="font-size:15px;"></strong>
+          <button type="button" class="open-folder" style="padding:6px 12px;font-size:12px;background:linear-gradient(135deg,#cc5f35,#a84417);">打开文件夹</button>
+        </div>
+        <ul class="file-list" style="list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;font-size:13px;color:var(--ink);"></ul>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="file" class="upload-input" style="flex:1;min-width:160px;" />
+          <button type="button" class="upload-btn" style="padding:8px 14px;font-size:13px;">上传新版本</button>
+        </div>
+      </div>
+    </template>
+
+    <form id="render-form" class="grid">
+      <section class="panel">
+        <label>
+          <span>PPT / PDF 文件</span>
+          <input id="ppt-file-input" name="ppt_file" type="file" accept=".ppt,.pptx,.pdf" />
+        </label>
+        <label>
+          <span>相关素材视频（可多选，自动截取，静音）</span>
+          <input id="broll-input" name="broll_videos" type="file" accept="video/*" multiple />
+        </label>
+        <p class="note">PPT/PDF 和相关素材视频二选一即可；两者都上传时，素材视频会按文案相关性插入，匹配不到的段落继续使用 PPT/PDF 页面。</p>
+        <label>
+          <span>封面图（开头自动显示 0.5s）</span>
+          <input name="cover_image" type="file" accept="image/*" />
+        </label>
+      </section>
+
+      <section class="panel">
+        <label>
+          <span>口播音频</span>
+          <input id="voiceover-audio-input" name="voiceover_audio" type="file" accept="audio/*" required />
+        </label>
+        <p class="note">音量已固定：口播 150%、背景音乐 110%。背景视频/背景音乐使用上方"固定素材"已保存的文件。</p>
+      </section>
+
+      <section class="panel" style="grid-column: 1 / -1;">
+        <label>
+          <span>视频标题</span>
+          <input name="title_text" type="text" placeholder="例如：3 步做出高转化短视频口播" required />
+        </label>
+        <label>
+          <span>视频标题关键词</span>
+          <input name="title_keywords" type="text" placeholder="例如：AI工具、效率提升、短视频口播" />
+        </label>
+        <label>
+          <span>口播文案</span>
+          <textarea name="script_text" placeholder="建议一段对应一页 PPT。若段落数和页数不一致，系统会自动重分配。" required></textarea>
+        </label>
+        <label>
+          <span>口播文案关键词</span>
+          <input name="script_keywords" type="text" placeholder="例如：核心观点、案例、行动建议" />
+        </label>
+        <label>
+          <span>输出视频保存位置</span>
+          <div class="path-row">
+            <input id="output-dir-input" name="output_dir" type="text" placeholder="留空则保存到本 skill 的 outputs 文件夹" />
+            <button id="select-output-dir-btn" class="secondary-btn" type="button">选择文件夹</button>
+          </div>
+        </label>
+        <p class="note">会在该目录下按视频标题自动创建子文件夹；留空时仍使用默认目录。</p>
+        <div class="actions">
+          <button id="submit-btn" type="submit">开始渲染</button>
+          <span class="note">渲染完成后会返回成片路径和封面路径。</span>
+        </div>
+      </section>
+    </form>
+
+    <section class="panel">
+      <div id="status" class="status">等待上传...</div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('render-form');
+    const statusEl = document.getElementById('status');
+    const submitBtn = document.getElementById('submit-btn');
+    const groupsContainer = document.getElementById('fixed-groups');
+    const groupTemplate = document.getElementById('fixed-group-template');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const pptFileInput = document.getElementById('ppt-file-input');
+    const brollInput = document.getElementById('broll-input');
+    const outputDirInput = document.getElementById('output-dir-input');
+    const selectOutputDirBtn = document.getElementById('select-output-dir-btn');
+    const voiceoverAudioInput = document.getElementById('voiceover-audio-input');
+
+    const FIXED_DEFS = [
+      { field: 'background_video', label: '背景视频（9:16）', accept: 'video/*' },
+      { field: 'bgm_audio', label: '背景音乐', accept: 'audio/*' },
+      { field: 'intro_video', label: '开头视频（16:9，可选）', accept: 'video/*' },
+      { field: 'outro_video', label: '结尾视频（16:9，可选）', accept: 'video/*' },
+    ];
+
+    const setStatus = (text) => { statusEl.textContent = text; };
+
+    const formatSize = (bytes) => {
+      if (!bytes) return '';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let value = bytes;
+      let unit = 0;
+      while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
+      return `${value.toFixed(value >= 100 || unit === 0 ? 0 : 1)} ${units[unit]}`;
+    };
+
+    const applyDefaultOutputDir = (value) => {
+      if (!outputDirInput || !value) return;
+      outputDirInput.placeholder = value;
+      if (!outputDirInput.value.trim()) {
+        outputDirInput.value = value;
+      }
+    };
+
+    const renderGroup = (def, info) => {
+      const node = groupTemplate.content.firstElementChild.cloneNode(true);
+      node.dataset.field = def.field;
+      node.querySelector('.group-title').textContent = def.label;
+      const list = node.querySelector('.file-list');
+      const files = info?.files || [];
+      const active = info?.active || null;
+      if (!files.length) {
+        const li = document.createElement('li');
+        li.className = 'note';
+        li.textContent = '尚未保存任何文件。';
+        list.appendChild(li);
+      } else {
+        for (const f of files) {
+          const li = document.createElement('li');
+          li.style.display = 'flex';
+          li.style.alignItems = 'center';
+          li.style.gap = '8px';
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = `active-${def.field}`;
+          radio.value = f.filename;
+          radio.checked = f.filename === active;
+          radio.addEventListener('change', () => activate(def.field, f.filename));
+          const label = document.createElement('span');
+          label.textContent = `${f.filename} (${formatSize(f.size)})`;
+          label.style.flex = '1';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '删除';
+          del.style.cssText = 'padding:4px 10px;font-size:12px;background:#7a3a3a;';
+          del.addEventListener('click', () => removeFile(def.field, f.filename));
+          li.appendChild(radio);
+          li.appendChild(label);
+          li.appendChild(del);
+          list.appendChild(li);
+        }
+      }
+      const uploadInput = node.querySelector('.upload-input');
+      uploadInput.accept = def.accept;
+      uploadInput.multiple = true;
+      const uploadBtn = node.querySelector('.upload-btn');
+      uploadBtn.addEventListener('click', () => uploadFile(def.field, uploadInput));
+      node.querySelector('.open-folder').addEventListener('click', () => openFolder(def.field));
+      return node;
+    };
+
+    const renderGroups = (fixed) => {
+      groupsContainer.innerHTML = '';
+      for (const def of FIXED_DEFS) {
+        groupsContainer.appendChild(renderGroup(def, fixed[def.field]));
+      }
+      groupsContainer.appendChild(form);
+    };
+
+    const refreshConfig = async () => {
+      try {
+        const resp = await fetch('/api/configure');
+        const data = await resp.json();
+        if (data.ok) {
+          renderGroups(data.fixed);
+          applyDefaultOutputDir(data.default_output_dir);
+        }
+      } catch (e) {
+        setStatus(`读取固定素材失败: ${e.message}`);
+      }
+    };
+
+    const activate = async (field, filename) => {
+      try {
+        const resp = await fetch('/api/configure/activate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ field, filename }),
+        });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || '激活失败');
+        renderGroups(data.fixed);
+        setStatus(`已激活 ${field}: ${filename}`);
+      } catch (e) {
+        setStatus(`激活失败: ${e.message}`);
+      }
+    };
+
+    const removeFile = async (field, filename) => {
+      if (!confirm(`确定删除 ${filename} ？`)) return;
+      try {
+        const resp = await fetch('/api/configure/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ field, filename }),
+        });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || '删除失败');
+        renderGroups(data.fixed);
+        setStatus(`已删除 ${field}/${filename}`);
+      } catch (e) {
+        setStatus(`删除失败: ${e.message}`);
+      }
+    };
+
+    const uploadFile = async (field, input) => {
+      const files = Array.from(input.files || []);
+      if (!files.length) { setStatus('请先选择文件再上传。'); return; }
+      const fd = new FormData();
+      for (const file of files) {
+        fd.append(field, file);
+      }
+      setStatus(`正在上传 ${field}: ${files.map((file) => file.name).join('、')} ...`);
+      try {
+        const resp = await fetch('/api/configure', { method: 'POST', body: fd });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || '上传失败');
+        renderGroups(data.fixed);
+        input.value = '';
+        const names = (data.saved || []).filter((item) => item.field === field).map((item) => item.filename);
+        setStatus(`已上传 ${names.length || files.length} 个文件，当前激活: ${field}/${names[names.length - 1] || files[files.length - 1].name}`);
+      } catch (e) {
+        setStatus(`上传失败: ${e.message}`);
+      }
+    };
+
+    const openFolder = async (field) => {
+      try {
+        const resp = await fetch('/api/configure/open-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ field }),
+        });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || '打开失败');
+        setStatus(`已打开文件夹: ${data.folder}`);
+      } catch (e) {
+        setStatus(`打开文件夹失败: ${e.message}`);
+      }
+    };
+
+    const selectOutputFolder = async () => {
+      try {
+        selectOutputDirBtn.disabled = true;
+        setStatus('请选择输出视频保存文件夹...');
+        const resp = await fetch('/api/select-output-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initial: outputDirInput.value || outputDirInput.placeholder }),
+        });
+        const data = await resp.json();
+        if (data.cancelled) {
+          setStatus('已取消选择输出文件夹。');
+          return;
+        }
+        if (!data.ok) throw new Error(data.error || '选择失败');
+        outputDirInput.value = data.folder;
+        setStatus(`已选择输出文件夹: ${data.folder}`);
+      } catch (e) {
+        setStatus(`选择输出文件夹失败: ${e.message}`);
+      } finally {
+        selectOutputDirBtn.disabled = false;
+      }
+    };
+
+    selectOutputDirBtn.addEventListener('click', selectOutputFolder);
+    refreshBtn.addEventListener('click', refreshConfig);
+    refreshConfig();
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      setStatus('正在上传并开始渲染，请稍等...');
+
+      try {
+        const hasPpt = Boolean(pptFileInput.files && pptFileInput.files.length);
+        const hasBroll = Boolean(brollInput.files && brollInput.files.length);
+        if (!hasPpt && !hasBroll) {
+          throw new Error('请至少上传 PPT/PDF 文件或相关素材视频中的一种。');
+        }
+
+        const formData = new FormData(form);
+        const response = await fetch('/api/render', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const payload = await response.json();
+
+        if (!response.ok || !payload.ok) {
+          throw new Error(payload.error || '渲染失败');
+        }
+
+        setStatus([
+          '渲染完成',
+          '',
+          payload.output_directory ? `输出目录: ${payload.output_directory}` : '',
+          `视频: ${payload.output_video}`,
+          payload.output_preview ? `浏览器预览: ${payload.output_preview}` : '',
+          payload.poster_path ? `海报: ${payload.poster_path}` : '海报: 未提供封面图',
+          payload.audio_mix ? `音量: 口播 ${payload.audio_mix.voice_volume}% / 背景音乐 ${payload.audio_mix.bgm_volume}%` : '',
+          '',
+          '说明:',
+          ...payload.notes.map((item) => `- ${item}`),
+        ].join('\n'));
+      } catch (error) {
+        setStatus(`渲染失败\n\n${error.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

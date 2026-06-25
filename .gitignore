@@ -1,0 +1,68 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.secret
+secrets/
+credentials/
+
+# Generated outputs and working folders
+outputs/
+creative-video-outputs/
+test-runs/
+temp-zip-extract/
+backups/
+dist/
+build/
+
+# Personal/custom skills and historical request dumps
+skills/**/references/profiles/private-*.md
+skills/**/references/*private*
+skills/**/references/*personal*
+samples/*2026*.json
+samples/final-full-integration-test*.json
+samples/claude-fable-5-content.json
+samples/voicebox-clone-hyperframes-*.json
+
+# Large local runtimes, browser caches, and model caches
+tools/ms-playwright/
+tools/ffmpeg/
+models/
+voicebox-local-synthesis-no-env-deps/
+ms-playwright/
+
+# Publishing/session state
+*_sessions/
+session/
+sessions/
+cookies/
+storage-state*.json
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+Thumbs.db
+desktop.ini
+
+# Editor and OS metadata
+.idea/
+.vscode/
+.DS_Store

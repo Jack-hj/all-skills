@@ -1,0 +1,3 @@
+display_name: "Wenan One-Click Video"
+short_description: "Generate 16:9 PPT, cloned narration, and compose-video output from a final script."
+default_prompt: "按照这个终稿文案一键生视频"

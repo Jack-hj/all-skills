@@ -1,0 +1,17 @@
+{
+  "client_request_id": "agent-demo-001",
+  "topic": "AI short video automation",
+  "video_title": "Build Short Videos with an AI Agent",
+  "cover_title": "Agent Video Workflow",
+  "keywords": [
+    "AI Agent",
+    "short video automation",
+    "voice synthesis",
+    "FFmpeg"
+  ],
+  "target_duration": 45,
+  "voice_speed": 1.0,
+  "sound_effects_enabled": false,
+  "sound_effects_volume": 45,
+  "script": "This is a sample narration for testing the video workflow. The agent prepares the final script, calls the video tool to generate visual pages, creates voice audio, aligns subtitles, and uses FFmpeg to compose the final video. Replace this text with your own production script before generating real content."
+}

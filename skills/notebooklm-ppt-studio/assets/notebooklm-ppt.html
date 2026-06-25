@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NotebookLM 中文 PPT 生成器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101214;
+      --panel: #16191d;
+      --panel-2: #20242b;
+      --line: #333840;
+      --text: #f2f4ec;
+      --muted: #b7beb8;
+      --accent: #d7f7a8;
+      --accent-2: #70c7b2;
+      --danger: #ff8f8f;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .38);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 0%, rgba(112, 199, 178, .12), transparent 28%), var(--bg);
+      color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1160px, calc(100vw - 32px));
+      margin: 28px auto;
+      background: rgba(22, 25, 29, .96);
+      border: 1px solid #242a30;
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 28px 30px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 750;
+      font-size: 22px;
+    }
+
+    .icon {
+      width: 28px;
+      height: 22px;
+      border: 2px solid var(--accent);
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .icon::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 2px;
+      bottom: 2px;
+      width: 3px;
+      background: var(--accent);
+      opacity: .8;
+    }
+
+    .badge {
+      border: 1px solid #46505a;
+      color: var(--muted);
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #111417;
+    }
+
+    form {
+      padding: 26px 30px 30px;
+      display: grid;
+      gap: 24px;
+    }
+
+    label {
+      display: block;
+      font-weight: 720;
+      margin-bottom: 10px;
+      color: #e6e9df;
+    }
+
+    textarea,
+    input,
+    select {
+      width: 100%;
+      color: var(--text);
+      background: #111315;
+      border: 1px solid #6a7078;
+      border-radius: 5px;
+      padding: 14px 16px;
+      font: inherit;
+      outline: none;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(215, 247, 168, .13);
+    }
+
+    textarea {
+      min-height: 210px;
+      resize: vertical;
+    }
+
+    .description {
+      min-height: 74px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 260px 220px;
+      gap: 20px;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .choice {
+      border: 1px solid #49515c;
+      background: var(--panel-2);
+      padding: 18px;
+      min-height: 118px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .choice strong {
+      display: block;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .choice p {
+      margin: 0;
+      color: #e8ebf4;
+      font-size: 15px;
+    }
+
+    .choice input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .choice:has(input:checked) {
+      border-color: var(--accent);
+      background: #303541;
+    }
+
+    .choice:has(input:checked)::after {
+      content: "✓";
+      position: absolute;
+      right: 22px;
+      top: 18px;
+      color: var(--accent);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      background: var(--accent);
+      color: #11140f;
+      font-weight: 800;
+      padding: 13px 20px;
+      min-width: 160px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: progress;
+    }
+
+    .status {
+      min-height: 22px;
+      color: var(--muted);
+    }
+
+    .result {
+      display: none;
+      padding: 18px;
+      border: 1px solid #31433d;
+      background: #14201d;
+    }
+
+    .result a {
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .error {
+      color: var(--danger);
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 860px) {
+      main { width: 100%; margin: 0; min-height: 100vh; }
+      header, form { padding-inline: 18px; }
+      .grid, .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <span class="icon" aria-hidden="true"></span>
+        <span>自定义演示文稿</span>
+      </div>
+      <span class="badge">输出语言：中文（简体）</span>
+    </header>
+
+    <form id="deckForm">
+      <section>
+        <label>资料文本</label>
+        <textarea id="sourceText" placeholder="粘贴文案、文章、课程稿、会议纪要或大纲。NotebookLM 会把这段内容作为演示文稿的资料来源。"></textarea>
+      </section>
+
+      <section>
+        <label>格式</label>
+        <div class="cards">
+          <div class="choice">
+            <input type="radio" name="format" value="detailed" />
+            <strong>详细演示文稿</strong>
+            <p>一整套包含全文和详情的演示文稿，适合发送或单独阅读。</p>
+          </div>
+          <div class="choice">
+            <input type="radio" name="format" value="presenter" checked />
+            <strong>演示用幻灯片</strong>
+            <p>简洁直观的幻灯片，附带演讲重点，适合现场讲解。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div>
+          <label>标题</label>
+          <input id="title" placeholder="例如：普通人如何搭建 AI 工作团队" />
+        </div>
+        <div>
+          <label>选择语言</label>
+          <input value="中文（简体）" disabled />
+        </div>
+        <div>
+          <label>时长</label>
+          <select id="length">
+            <option value="default">默认</option>
+            <option value="short">短</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="path-grid">
+        <div>
+          <label>输出保存位置</label>
+          <input id="outputRoot" placeholder="正在读取默认保存位置..." />
+          <div class="hint">每次生成都会在这个目录下新建一个带时间戳的文件夹，并保存 PPTX 和 PDF。</div>
+        </div>
+      </section>
+
+      <section>
+        <label>请描述你想要创建的演示文稿</label>
+        <textarea id="description" class="description" placeholder="添加一份概略提纲，或指定受众、风格和重点：“为新手用户创建一套演示文稿，采用大胆活泼的风格，注重分步说明。”"></textarea>
+      </section>
+
+      <section class="row">
+        <div id="status" class="status">准备就绪</div>
+        <button id="submitBtn" type="submit">生成 PPT</button>
+      </section>
+
+      <section id="result" class="result"></section>
+    </form>
+  </main>
+
+  <script>
+    const form = document.querySelector("#deckForm");
+    const statusEl = document.querySelector("#status");
+    const resultEl = document.querySelector("#result");
+    const submitBtn = document.querySelector("#submitBtn");
+
+    function fileLink(path) {
+      return `<a href="file:///${path.replace(/\\/g, "/")}" target="_blank">${path}</a>`;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      resultEl.style.display = "none";
+      resultEl.innerHTML = "";
+
+      const payload = {
+        sourceText: document.querySelector("#sourceText").value,
+        description: document.querySelector("#description").value,
+        title: document.querySelector("#title").value,
+        outputRoot: document.querySelector("#outputRoot").value,
+        format: new FormData(form).get("format"),
+        length: document.querySelector("#length").value
+      };
+
+      submitBtn.disabled = true;
+      statusEl.textContent = "正在连接 NotebookLM，生成过程可能需要 5-15 分钟...";
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "生成失败");
+
+        statusEl.textContent = "生成完成";
+        resultEl.style.display = "block";
+        resultEl.innerHTML = `
+          <strong>已生成 NotebookLM 演示文稿</strong>
+          <p>保存位置：${fileLink(data.outputDir)}</p>
+          <p>PPTX：${fileLink(data.pptxPath)}</p>
+          <p>PDF：${fileLink(data.pdfPath)}</p>
+          <p>Notebook ID：${data.notebookId}</p>
+          <p>任务 ID：${data.taskId || "已完成"}</p>
+        `;
+      } catch (error) {
+        statusEl.textContent = "生成失败";
+        resultEl.style.display = "block";
+        resultEl.innerHTML = `<div class="error">${String(error.message || error)}</div>`;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    async function loadDefaults() {
+      try {
+        const response = await fetch("/api/health");
+        const data = await response.json();
+        if (data.outputRoot) {
+          document.querySelector("#outputRoot").value = data.outputRoot;
+        }
+      } catch {
+        document.querySelector("#outputRoot").placeholder = "可填写本机保存目录";
+      }
+    }
+
+    loadDefaults();
+  </script>
+</body>
+</html>

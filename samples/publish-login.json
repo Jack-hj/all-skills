@@ -1,0 +1,6 @@
+{
+  "platform": "douyin",
+  "account_id": "default",
+  "interactive": false,
+  "timeout_seconds": 300
+}

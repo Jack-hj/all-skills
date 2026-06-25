@@ -1,0 +1,7 @@
+interface:
+  display_name: "Video Auto Composer"
+  short_description: "Upload PPT and media, then auto-render a vertical video."
+  default_prompt: "Use $video-auto-composer to launch the local upload page and combine my PPT, narration, and media into a finished 9:16 video."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "universal-ai-video": {
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "<PACKAGE_ROOT>\\portable\\start-mcp.ps1"
+      ]
+    }
+  }
+}
