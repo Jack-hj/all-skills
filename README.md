@@ -191,3 +191,179 @@ This repository is a clean source/workflow version. It is not a full portable ru
 ## License
 
 No open-source license has been selected yet. Add a `LICENSE` file before public distribution if you want others to copy, modify, or reuse this project under specific terms.
+
+---
+
+# 中文说明
+
+这是一个面向 Windows 本地环境的 AI 短视频 Agent 工作流项目。它的目标不是把所有运行时、大模型、浏览器和生成结果都塞进 Git 仓库，而是保存一套干净、可维护、可复现的源码与流程。
+
+完整流程可以理解为：
+
+```text
+选题/资料
+  -> 文案成长助手生成口播稿和发布文案
+  -> 一键视频主流程负责调度
+  -> NotebookLM/PPT 辅助生成视觉页
+  -> 本地语音合成生成配音
+  -> Video Auto Composer 合成最终短视频
+  -> 可选：发布准备、登录检查、确认发布
+```
+
+## 包含哪些内容
+
+本仓库包含 4 个核心 skill：
+
+```text
+skills/notebooklm-ppt-studio
+skills/video-auto-composer
+skills/wenan-chengzhang-zhushou-v5
+skills/wenan-one-click-video
+```
+
+它们的作用分别是：
+
+- `wenan-chengzhang-zhushou-v5`：通用文案成长助手，用于梳理选题、确认核心观点、生成口播稿、标题、关键词和平台文案。
+- `wenan-one-click-video`：一键视频主流程，提供 Web、CLI、HTTP、MCP 等入口。
+- `notebooklm-ppt-studio`：视觉页/PPT 辅助服务，用于生成视频中间画面。
+- `video-auto-composer`：视频合成模块，用 FFmpeg 把视觉页、配音、字幕、背景和素材合成为短视频。
+
+## 不包含哪些内容
+
+以下内容不建议提交到 GitHub：
+
+```text
+.venv/
+outputs/
+creative-video-outputs/
+test-runs/
+dist/
+tools/ms-playwright/
+tools/ffmpeg/
+models/
+voicebox-local-synthesis-no-env-deps/
+浏览器登录态、Cookie、密钥、个人声音档案、客户素材
+```
+
+这些内容要么太大，要么是本地生成结果，要么可能包含隐私或账号信息。需要完整便携包时，建议通过 GitHub Releases 或单独压缩包分发。
+
+## 快速启动
+
+初始化或修复依赖：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\setup.ps1
+```
+
+启动本地 Web 页面：
+
+```powershell
+.\start-local-web.cmd
+```
+
+或者：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\start-web.ps1
+```
+
+默认访问地址：
+
+```text
+http://127.0.0.1:3851/
+```
+
+## CLI 使用
+
+用示例请求生成视频：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\agent-create-video.ps1 `
+  -RequestJson .\samples\agent-request.json `
+  -Mode direct
+```
+
+运行示例内容流程：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\run-sample.ps1
+```
+
+调用热点工具：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\agent-tool.ps1 `
+  -Tool fetch_hotspots `
+  -InputJson .\samples\hotspot-fetch.json
+```
+
+生成结果默认写入：
+
+```text
+outputs/
+```
+
+## MCP 使用
+
+启动 MCP 服务：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\start-mcp.ps1
+```
+
+客户端配置可参考：
+
+```text
+mcp-config.example.json
+```
+
+把其中的 `<PACKAGE_ROOT>` 替换为本仓库的完整路径。
+
+## HTTP/OpenAPI 使用
+
+启动服务但不自动打开浏览器：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\start-web.ps1 -NoBrowser
+```
+
+OpenAPI 地址：
+
+```text
+http://127.0.0.1:3851/openapi.json
+```
+
+如果要开放给局域网或远程访问，必须设置 API Key：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\portable\start-web.ps1 `
+  -NoBrowser `
+  -HostAddress 0.0.0.0 `
+  -ApiKey "replace-with-a-long-random-key"
+```
+
+请求时使用：
+
+```text
+X-API-Key: replace-with-a-long-random-key
+```
+
+## 上传 GitHub 的建议
+
+这个仓库适合作为“源码和流程版”上传。它不是完整便携运行包，因为没有包含 Python 虚拟环境、FFmpeg、Playwright Chromium、Voicebox 运行包和模型缓存。
+
+首次上传时，如果 GitHub 仓库里只有占位 README，可以使用：
+
+```powershell
+git push -u origin main --force-with-lease
+```
+
+如果只是后续普通更新，用：
+
+```powershell
+git push
+```
+
+## 许可证
+
+当前项目还没有选择开源许可证。如果你要公开给别人复制、修改或商用，建议后续补充 `LICENSE` 文件。
