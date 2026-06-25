@@ -26,6 +26,7 @@ creative-video-outputs/
 test-runs/
 temp-zip-extract/
 backups/
+_local_backups/
 dist/
 build/
 
